@@ -2,12 +2,14 @@
   "id": "upside-rift",
   "name": "倒悬回廊",
   "phase": "P0",
-  "milestone": "项目初始化",
-  "repo": "",
-  "url": "",
-  "deploy_status": "local",
-  "next_step": "P0 可玩骨架",
+  "milestone": "项目初始化：倒悬回廊立项（B 轨成立——终局预估命中 0.0 第 3、4 条）",
+  "repo": "https://github.com/3shisan3/upside-rift",
+  "url": "https://3shisan3.github.io/upside-rift/",
+  "deploy_status": "live",
+  "next_step": "P0 可玩骨架：双角色共享重力的翻转机制、第一段回廊（上下对称关卡）、走到终点结算与失败重开",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-13"
+  "updated_at": "2026-12-13T21:41:20+08:00",
+  "workload": "L",
+  "lane_reason": "命中 0.0 第 3、4 条（按终局预期，量测口径同 ops/measure-game-footprint.py）：8 段回廊 tileset 与背景层 + 2 角色逐帧动画 + 6 敌种 + 20+ 个 CC0 音效（WAV 单文件 50–100KB，音效本身即超 300KB），终局素材预估 1.2–2.5MB、整页 >1MB 且需按回廊分包懒加载；素材取自共享库 kenney-pixel-platformer / tiny-dungeon / sokoban / sci-fi-rts / ui-pack / game-icons / rpg-audio / oga-8bit-sfx-512"
 }
