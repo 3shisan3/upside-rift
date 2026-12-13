@@ -62,8 +62,8 @@ export class UI {
     e.result.classList.toggle('win', data.win);
     e.resultTitle.textContent = data.win ? '回廊贯通' : '体力耗尽';
     e.resultSub.textContent = data.win
-      ? `第 ${data.segment}/8 段 · ${data.room} · 用时越短得分越高`
-      : `倒在第 ${data.room}，按重来从段首再走一次`;
+      ? `第 ${data.segment}/8 段 · 「${data.room}」 · 用时越短得分越高`
+      : `倒在「${data.room}」，按重来从段首再走一次`;
     e.resultTime.textContent = fmtTime(data.time);
     e.resultDeaths.textContent = String(data.deaths);
     e.resultRelics.textContent = `${data.relics}/${data.totalRelics}`;
