@@ -5,11 +5,11 @@
   "milestone": "P0 五条交付物全过：双角色共享重力的翻转物理（含二段跳/土狼时间/吸附容错）、第一段 3 室回廊可通关、落刺与出界失败重开、实时 HUD、开始/对局/结算三态界面",
   "repo": "3shisan3/upside-rift",
   "url": "https://3shisan3.github.io/upside-rift/",
-  "deploy_status": "pending",
+  "deploy_status": "ok",
   "next_step": "P1 第一条：把第 1 段扩成 8 段回廊数据（每 2 段一个资源包），逐段引入镜像平台 / 单向阀 / 移动尖刺 / 反向重力区",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-14T02:38:00+08:00",
+  "updated_at": "2026-12-14T02:52:00+08:00",
   "workload": "L",
   "lane_reason": "命中 0.0 第 3、4 条（按终局预期，量测口径同 ops/measure-game-footprint.py）：8 段回廊 tileset 与背景层 + 2 角色逐帧动画 + 6 敌种 + 20+ 个 CC0 音效（WAV 单文件 50–100KB，音效本身即超 300KB），终局素材预估 1.2–2.5MB、整页 >1MB 且需按回廊分包懒加载；素材取自共享库 kenney-pixel-platformer / tiny-dungeon / sokoban / sci-fi-rts / ui-pack / game-icons / rpg-audio / oga-8bit-sfx-512",
   "runtime_footprint": {
