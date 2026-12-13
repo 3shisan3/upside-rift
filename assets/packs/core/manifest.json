@@ -1,0 +1,29 @@
+{
+  "id": "core",
+  "images": {
+    "btn": "ui/btn.png",
+    "btnBorder": "ui/btn-border.png",
+    "soundOn": "ui/sound-on.png",
+    "soundOff": "ui/sound-off.png",
+    "pause": "ui/pause.png",
+    "arrow-left": "ui/arrow-left.png",
+    "arrow-right": "ui/arrow-right.png",
+    "arrow-up": "ui/arrow-up.png",
+    "restart": "ui/restart.png",
+    "heart-full": "ui/heart-full.png",
+    "heart-empty": "ui/heart-empty.png",
+    "pad": "ui/pad.png"
+  },
+  "audio": {
+    "click": [
+      "audio/sfx_sounds_button1.wav",
+      "audio/sfx_sounds_button3.wav"
+    ],
+    "clear": [
+      "audio/sfx_sounds_fanfare1.wav"
+    ],
+    "fail": [
+      "audio/sfx_sounds_error1.wav"
+    ]
+  }
+}

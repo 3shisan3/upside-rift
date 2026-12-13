@@ -1,91 +1,76 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>倒悬回廊 — 施工中</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.6;
-    }
-    .card {
-      width: 100%;
-      max-width: 520px;
-      padding: 32px 28px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      text-align: center;
-    }
-    .badge {
-      display: inline-block;
-      margin-bottom: 14px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 999px;
-    }
-    h1 {
-      font-size: 28px;
-      margin-bottom: 12px;
-    }
-    .desc {
-      color: #cbd5e1;
-      font-size: 15px;
-      margin-bottom: 20px;
-    }
-    .notice {
-      padding: 14px 16px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: left;
-    }
-    .meta {
-      margin-top: 20px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>倒悬回廊 · Upside Rift</title>
+<meta name="description" content="双角色共享一条重力的翻转平台解谜：按翻转键整个上下回廊对调，一个角色下落的同时另一个被抛起，同时规划两侧落点走完回廊。">
+<meta name="theme-color" content="#0b0913">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="card">
-    <span class="badge">P0 准备中</span>
-    <h1>倒悬回廊 施工中</h1>
-    <p class="desc">重力翻转解谜平台：两个角色共用一条重力，切换角色即翻转上下世界，一个下落另一个上升，靠双向操作走完 8 段回廊</p>
-    <div class="notice">
-      当前页面为项目初始化占位页，用于验证仓库与 GitHub Pages 部署链路；后续将在 <strong>P0 可玩骨架</strong> 阶段被真实游戏页面与入口逻辑替换。
+<div id="stage">
+  <header id="hud">
+    <div class="cell seg"><b id="hud-seg">1/8</b></div>
+    <div class="cell"><span class="k">死亡</span><b id="hud-deaths">0</b></div>
+    <div class="cell"><span class="k">时间</span><b id="hud-time">0:00.0</b></div>
+    <div class="cell"><span class="k">残碑</span><b id="hud-relics">0/5</b></div>
+    <div class="cell lives"><span class="k">体力</span><span id="hud-lives"></span></div>
+    <button id="btn-mute" class="icon-btn" aria-label="静音" title="静音 / 取消静音"></button>
+  </header>
+
+  <div id="screen"><canvas id="cv" width="360" height="648"></canvas></div>
+
+  <div id="pad">
+    <div class="pad-left">
+      <button class="pad-btn move" data-act="left" aria-label="左移"><img src="assets/packs/core/ui/arrow-left.png" alt=""></button>
+      <button class="pad-btn move" data-act="right" aria-label="右移"><img src="assets/packs/core/ui/arrow-right.png" alt=""></button>
     </div>
-    <p class="meta">项目 ID：upside-rift · 技术栈：HTML5 / Canvas / 待定 · 初始化日期：2026-12-13</p>
-  </main>
+    <div class="pad-right">
+      <button class="pad-btn key flip" data-act="flip" aria-label="翻转重力">翻转</button>
+      <button class="pad-btn key jump" data-act="jump" aria-label="跳跃">跳跃</button>
+    </div>
+  </div>
+
+  <div id="overlay-start" class="overlay">
+    <div class="card">
+      <p class="eyebrow">双角色 · 共享一条重力</p>
+      <h1>倒悬回廊</h1>
+      <p class="lede">一条重力锁住两个世界。按下翻转键，整条走廊上下对调——一个角色坠落的同时，另一个被抛向另一边。</p>
+      <ul class="rules" id="rules">
+        <li><b>同步</b><span>两个角色共用同一组移动键，但站位错开 4 格，两侧落点必须同时算好。</span></li>
+        <li><b>跳跃</b><span>连按两次二段跳；离地 0.09 秒内起跳仍算数，落地前 0.11 秒按下会被记住。</span></li>
+        <li><b>翻转</b><span>上下重力整体反向，翻转瞬间朝新地面吸附 5px，脚下不稳也能救回来。</span></li>
+        <li><b>危险</b><span>地刺、断桥、裂隙通风口——任一角色失手，整段回到段首，体力减一。</span></li>
+      </ul>
+      <div class="actions">
+        <button class="btn primary" id="btn-start">开始 (Enter)</button>
+        <button class="btn ghost" id="btn-skip">跳过说明</button>
+      </div>
+      <p class="hint">← → / A D 移动 · Space 跳跃 · Shift 翻转 · R 重开</p>
+    </div>
+  </div>
+
+  <div id="overlay-result" class="overlay hidden">
+    <div class="card">
+      <p class="eyebrow" id="result-sub">第 1 段</p>
+      <h1 id="result-title">回廊贯通</h1>
+      <dl class="stats">
+        <div><dt>用时</dt><dd id="result-time">0:00.0</dd></div>
+        <div><dt>死亡</dt><dd id="result-deaths">0</dd></div>
+        <div><dt>残碑</dt><dd id="result-relics">0/5</dd></div>
+        <div><dt>得分</dt><dd id="result-score">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button class="btn primary" id="btn-retry">再走一遍</button>
+        <button class="btn ghost" id="btn-title">返回标题</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="boot">载入素材…</div>
+</div>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

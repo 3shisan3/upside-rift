@@ -1,0 +1,46 @@
+{
+  "id": "segment1",
+  "images": {
+    "tiles": "img/tiles.png",
+    "chars": "img/chars.png",
+    "bgSky": "img/bg-sky.png",
+    "relic": "img/relic.png"
+  },
+  "audio": {
+    "flip": [
+      "audio/sfx_movement_portal1.wav",
+      "audio/sfx_movement_portal3.wav"
+    ],
+    "jump": [
+      "audio/sfx_movement_jump1.wav",
+      "audio/sfx_movement_jump10.wav",
+      "audio/sfx_movement_jump14.wav"
+    ],
+    "land": [
+      "audio/sfx_movement_jump10_landing.wav",
+      "audio/sfx_movement_jump12_landing.wav"
+    ],
+    "hurt": [
+      "audio/sfx_damage_hit1.wav"
+    ],
+    "death": [
+      "audio/sfx_deathscream_robot1.wav",
+      "audio/sfx_deathscream_robot3.wav"
+    ],
+    "pickup": [
+      "audio/sfx_coin_single1.wav",
+      "audio/sfx_coin_single2.wav",
+      "audio/sfx_coin_single3.wav"
+    ],
+    "footstep": [
+      "audio/footstep00.ogg",
+      "audio/footstep02.ogg",
+      "audio/footstep05.ogg"
+    ],
+    "ambient": [
+      "audio/creak1.ogg",
+      "audio/creak2.ogg",
+      "audio/creak3.ogg"
+    ]
+  }
+}
