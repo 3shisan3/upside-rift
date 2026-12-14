@@ -6,6 +6,10 @@
     "soundOn": "ui/sound-on.png",
     "soundOff": "ui/sound-off.png",
     "pause": "ui/pause.png",
+    "play": "ui/play.png",
+    "help": "ui/help.png",
+    "close": "ui/close.png",
+    "trophy": "ui/trophy.png",
     "arrow-left": "ui/arrow-left.png",
     "arrow-right": "ui/arrow-right.png",
     "arrow-up": "ui/arrow-up.png",
@@ -24,6 +28,19 @@
     ],
     "fail": [
       "audio/sfx_sounds_error1.wav"
+    ],
+    "pauseIn": [
+      "audio/sfx_sounds_pause1_in.wav"
+    ],
+    "pauseOut": [
+      "audio/sfx_sounds_pause1_out.wav"
+    ],
+    "segClear": [
+      "audio/sfx_sounds_powerup2.wav"
+    ],
+    "toggle": [
+      "audio/toggle_001.ogg",
+      "audio/toggle_002.ogg"
     ]
   }
 }

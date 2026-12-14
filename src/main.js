@@ -1,5 +1,6 @@
-// 启动：加载 core + 首段资源包，起主循环
+// 启动：加载 core + pack1，绑定后台自动暂停与主循环
 import { loadPack } from './core/loader.js';
+import { Storage } from './core/storage.js';
 import { AudioEngine } from './audio/audio.js';
 import { Input } from './core/input.js';
 import { UI } from './ui/ui.js';
@@ -8,6 +9,7 @@ import { Game } from './game.js';
 
 async function boot() {
   const bootEl = document.getElementById('boot');
+  const storage = new Storage();
   const audio = new AudioEngine();
   audio.ensureContext();
 
@@ -21,32 +23,46 @@ async function boot() {
 
   let game;
   try {
-    // core 常驻；每段回廊单独一个资源包，后续 8 段按需懒加载
+    // 仅加载 core + 首包 pack1；pack2–pack4 在推进至段 3 / 5 / 7 时按需懒加载
     const core = await loadPack('core', audio);
-    const seg1 = await loadPack('segment1', audio);
-    const images = { ...core.images, ...seg1.images };
-
-    const { buildSegment1 } = await import('./data/segment1.js');
-    const level = buildSegment1();
-
+    const images = { ...core.images };
     const renderer = new Renderer(document.getElementById('cv'), images);
-    game = new Game({ images, audio, ui, input, renderer });
-    game.setLevel(level);
-    game.updateHud();
-    bootEl.classList.add('hidden');
-    window.__ur = game;   // 便于自动化验收读取状态（不参与玩法）
+    game = new Game({ images, audio, ui, input, renderer, storage });
+    window.__ur = game; // 供自动化验收读取只读状态
+
+    await game.loadSegment(1, false);
+    ui.showStart(true, game._titleMeta());
+    ui.setMuted(audio.muted);
+    ui.setGuideToggle(storage.guideEnabled);
 
     ui.bind({
-      start: () => game.startRun(),
-      retry: () => game.startRun(),
-      title: () => game.toTitle(),
-      mute: () => {
-        audio.setMuted(!audio.muted);
-        ui.setMuted(audio.muted);
-        if (!audio.muted) audio.play('click');
+      start: () => game.startRun(1),
+      selectSeg: (idx) => game.startRun(idx),
+      retry: () => {
+        if (game.state === 'result' && game.lives > 0) game.startRun(1);
+        else game.restartSegment();
       },
+      restartSeg: () => game.restartSegment(),
+      next: () => game.nextSegment(),
+      title: () => game.toTitle(),
+      pause: () => game.togglePause(),
+      resume: () => game.resume(),
+      mute: () => game.toggleMute(),
+      toggleGuide: () => game.toggleGuide(),
+      dismissGuide: () => game.dismissCurrentGuide(),
     });
-    ui.setMuted(audio.muted);
+
+    // 切后台 / 窗口失焦自动暂停，并释放残留按键
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && game.state === 'playing') {
+        game.pause('background');
+      }
+    });
+    window.addEventListener('blur', () => {
+      if (game.state === 'playing') {
+        game.pause('background');
+      }
+    });
 
     window.addEventListener('resize', () => renderer.resize());
     window.addEventListener('orientationchange', () => setTimeout(() => renderer.resize(), 120));

@@ -1,5 +1,9 @@
 {
-  "id": "segment1",
+  "id": "pack1",
+  "segments": [
+    1,
+    2
+  ],
   "images": {
     "tiles": "img/tiles.png",
     "chars": "img/chars.png",
@@ -41,6 +45,10 @@
       "audio/creak1.ogg",
       "audio/creak2.ogg",
       "audio/creak3.ogg"
+    ],
+    "mirror": [
+      "audio/switch_001.ogg",
+      "audio/switch_002.ogg"
     ]
   }
 }

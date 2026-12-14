@@ -1,0 +1,22 @@
+{
+  "id": "pack4",
+  "segments": [
+    7,
+    8
+  ],
+  "images": {
+    "bgSanctum": "img/bg-sanctum.png"
+  },
+  "audio": {
+    "zone": [
+      "audio/sfx_sounds_powerup7.wav",
+      "audio/sfx_sounds_powerup12.wav"
+    ],
+    "grandClear": [
+      "audio/sfx_sounds_fanfare3.wav"
+    ],
+    "flip3": [
+      "audio/sfx_movement_portal6.wav"
+    ]
+  }
+}

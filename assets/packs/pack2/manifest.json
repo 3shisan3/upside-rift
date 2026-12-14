@@ -1,0 +1,21 @@
+{
+  "id": "pack2",
+  "segments": [
+    3,
+    4
+  ],
+  "images": {
+    "bgAmber": "img/bg-amber.png",
+    "dungeon": "img/dungeon.png"
+  },
+  "audio": {
+    "valve": [
+      "audio/metalClick.ogg",
+      "audio/metalLatch.ogg"
+    ],
+    "ambient2": [
+      "audio/doorOpen_1.ogg",
+      "audio/doorClose_1.ogg"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "pack3",
+  "segments": [
+    5,
+    6
+  ],
+  "images": {
+    "bgEmerald": "img/bg-emerald.png"
+  },
+  "audio": {
+    "hazard": [
+      "audio/sfx_sounds_interaction12.wav",
+      "audio/sfx_sounds_interaction19.wav"
+    ],
+    "flip2": [
+      "audio/sfx_movement_portal4.wav",
+      "audio/sfx_movement_portal5.wav"
+    ]
+  }
+}
