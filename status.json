@@ -9,7 +9,7 @@
   "next_step": "P1 第一条：把第 1 段扩成 8 段回廊数据（每 2 段一个资源包），逐段引入镜像平台 / 单向阀 / 移动尖刺 / 反向重力区",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-14T02:52:00+08:00",
+  "updated_at": "2026-12-14T01:12:51+08:00",
   "workload": "L",
   "lane_reason": "命中 0.0 第 3、4 条（按终局预期，量测口径同 ops/measure-game-footprint.py）：8 段回廊 tileset 与背景层 + 2 角色逐帧动画 + 6 敌种 + 20+ 个 CC0 音效（WAV 单文件 50–100KB，音效本身即超 300KB），终局素材预估 1.2–2.5MB、整页 >1MB 且需按回廊分包懒加载；素材取自共享库 kenney-pixel-platformer / tiny-dungeon / sokoban / sci-fi-rts / ui-pack / game-icons / rpg-audio / oga-8bit-sfx-512",
   "runtime_footprint": {
@@ -17,9 +17,10 @@
     "tool": "money/ops/measure-game-footprint.py",
     "assets_bytes": 883776,
     "assets_files": 40,
-    "code_bytes": 61124,
+    "code_bytes": 61565,
     "code_files": 18,
-    "runtime_total_bytes": 944900,
+    "runtime_total_bytes": 945341,
     "note": "0.90 MB；音频 20 个文件（WAV/OGG 原字节）占 600KB 左右，后续 8 段按包懒加载"
-  }
+  },
+  "time_note": "子智能体原写 updated_at=2026-12-14T02:52:00+08:00（晚于实际收口时间），主控已按真实收口时间改为 2026-12-14T01:12:51+08:00"
 }
