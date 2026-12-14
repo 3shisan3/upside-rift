@@ -49,13 +49,18 @@ async function boot() {
       resume: () => game.resume(),
       mute: () => game.toggleMute(),
       toggleGuide: () => game.toggleGuide(),
+      disableGuide: () => game.toggleGuide(false),
       dismissGuide: () => game.dismissCurrentGuide(),
     });
 
-    // 切后台 / 窗口失焦自动暂停，并释放残留按键
+    let last = performance.now();
+
+    // 切后台 / 窗口失焦自动暂停，回到前台重置帧时钟避免时间跳变
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && game.state === 'playing') {
-        game.pause('background');
+      if (document.hidden) {
+        if (game.state === 'playing') game.pause('background');
+      } else {
+        last = performance.now();
       }
     });
     window.addEventListener('blur', () => {
@@ -63,11 +68,13 @@ async function boot() {
         game.pause('background');
       }
     });
+    window.addEventListener('focus', () => {
+      last = performance.now();
+    });
 
     window.addEventListener('resize', () => renderer.resize());
     window.addEventListener('orientationchange', () => setTimeout(() => renderer.resize(), 120));
 
-    let last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;

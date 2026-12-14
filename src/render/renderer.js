@@ -157,6 +157,7 @@ export class Renderer {
     this.drawMovingSpikes(game);
     this.drawAmbientEntities(game, lane);
     this.drawParticles(game, lane);
+    this.drawRings(game, lane);
     this.drawChars(game, lane);
   }
 
@@ -388,17 +389,20 @@ export class Renderer {
     const gx = level.goalX;
     if (gx < game.camX - 60 || gx > game.camX + VIEW_W + 60) return;
     const t = game.time;
-    const pulse = 0.16 + Math.sin(t * 2.4) * 0.05;
-    ctx.fillStyle = `rgba(145, 224, 255, ${pulse})`;
-    ctx.fillRect(gx - 18, 36, 36, 17 * TS - 36);
-    ctx.fillStyle = `rgba(210, 245, 255, ${pulse * 0.7})`;
+    const flare = game.clearFlareT > 0 ? game.clearFlareT / 0.55 : 0;
+    const pulse = 0.16 + Math.sin(t * 2.4) * 0.05 + flare * 0.45;
+    const beamW = 36 + flare * 24;
+    ctx.fillStyle = flare > 0
+      ? `rgba(255, 224, 130, ${Math.min(0.8, pulse)})`
+      : `rgba(145, 224, 255, ${pulse})`;
+    ctx.fillRect(gx - beamW * 0.5, 36, beamW, 17 * TS - 36);
+    ctx.fillStyle = `rgba(235, 248, 255, ${Math.min(0.85, pulse * 0.72)})`;
     ctx.fillRect(gx - 7, 36, 14, 17 * TS - 36);
     // 门（真实像素素材）
     const dw = 36;
     const dy = 17 * TS - dw;
     if (this.images.tiles) {
       ctx.drawImage(this.images.tiles, T.doorBot[0] * 18, T.doorBot[1] * 18, 18, 18, gx - dw / 2, dy, dw, dw);
-      // 终点旗帜装饰
       this.tile(gx - 26, 16 * TS, T.flag);
     }
   }
@@ -443,7 +447,8 @@ export class Renderer {
   drawParticles(game, lane) {
     const ctx = this.ctx;
     const ps = game.particles;
-    for (let i = 0; i < ps.length; i++) {
+    const count = game.particleCount;
+    for (let i = 0; i < count; i++) {
       const p = ps[i];
       if (p.lane !== lane) continue;
       const k = Math.max(0, p.life / p.max);
@@ -451,6 +456,26 @@ export class Renderer {
       ctx.fillStyle = p.color;
       const sz = p.size * (0.4 + k * 0.6);
       ctx.fillRect(p.x, p.y, sz, sz);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawRings(game, lane) {
+    const count = game.ringCount;
+    if (!count) return;
+    const ctx = this.ctx;
+    const rings = game.rings;
+    for (let i = 0; i < count; i++) {
+      const rg = rings[i];
+      if (rg.lane !== lane) continue;
+      const prog = 1 - Math.max(0, rg.life / rg.max);
+      const rad = rg.r + (rg.maxR - rg.r) * (1 - (1 - prog) * (1 - prog));
+      ctx.globalAlpha = (1 - prog) * 0.8;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = rg.width * (1 - prog * 0.5);
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }

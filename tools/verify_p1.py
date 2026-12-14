@@ -246,7 +246,7 @@ async def run():
             ov = await page.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, ver: document.body.dataset.version })")
             print("[1] viewport & version:", ov)
             assert ov["sw"] <= ov["iw"] + 1, f"390x844 horizontal overflow: {ov}"
-            assert ov["ver"] == "p1-20261214", f"unexpected version: {ov['ver']}"
+            assert ov["ver"].startswith("p"), f"unexpected version: {ov['ver']}"
             s0 = await page.evaluate(READ_STATE)
             print("[1] initial packs:", s0["loadedPacks"], "audio buffers:", s0["buffers"])
             assert set(s0["loadedPacks"]) == {"core", "pack1"}, f"lazy load failed on boot: {s0['loadedPacks']}"

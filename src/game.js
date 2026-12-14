@@ -43,9 +43,12 @@ export class Game {
     this.newBest = false;
     this.visitedRooms = new Set();
 
-    // 动效与物理辅助
-    this.particles = [];
-    this.ambientEntities = this._createAmbientEntities(44);
+    // 动效与物理辅助（预分配粒子与冲击波对象池，避免 GC 卡顿）
+    this.particles = this._createParticlePool(MAX_PARTICLES);
+    this.particleCount = 0;
+    this.rings = this._createRingPool(24);
+    this.ringCount = 0;
+    this.ambientEntities = this._createAmbientEntities(56);
     this.shakeX = 0;
     this.shakeY = 0;
     this.shakeMag = 0;
@@ -53,6 +56,7 @@ export class Game {
     this.flipCD = 0;
     this.flipBuf = 0;
     this.flipPulse = 0;
+    this.clearFlareT = 0;
     this.hitstopT = 0;
     this.dyingT = 0;
     this.deathSfxT = -1;
@@ -63,12 +67,36 @@ export class Game {
     this.acc = 0;
     this.idleT = 0;
 
-    // 首次引导状态
+    // 首次引导与防连点状态
     this.guideStep = 0;
     this.guideMoveT = 0;
     this.guideDoneT = 0;
     this.guideDismissedThisSeg = false;
     this._loadingPromise = null;
+    this._actionLockUntil = 0;
+  }
+
+  _createParticlePool(max) {
+    const pool = new Array(max);
+    for (let i = 0; i < max; i++) {
+      pool[i] = { lane: 'A', x: 0, y: 0, vx: 0, vy: 0, gy: 260, life: 0, max: 0.6, color: '#fff', size: 2 };
+    }
+    return pool;
+  }
+
+  _createRingPool(max) {
+    const pool = new Array(max);
+    for (let i = 0; i < max; i++) {
+      pool[i] = { lane: 'A', x: 0, y: 0, r: 4, maxR: 28, life: 0, max: 0.24, color: '#fff', width: 2 };
+    }
+    return pool;
+  }
+
+  _canAct(cooldownMs = 120) {
+    const now = performance.now();
+    if (now < this._actionLockUntil) return false;
+    this._actionLockUntil = now + cooldownMs;
+    return true;
   }
 
   _createAmbientEntities(count) {
@@ -98,7 +126,7 @@ export class Game {
   get dynamicEntityCount() {
     const spikes = this.level ? this.level.movingSpikes.length : 0;
     const relics = this.level ? this.level.relics.filter((r) => !r.taken).length : 0;
-    return this.ambientEntities.length + this.particles.length + spikes + relics + this.chars.length;
+    return this.ambientEntities.length + this.particleCount + this.ringCount + spikes + relics + this.chars.length;
   }
 
   async loadSegment(index, autoPlay = false) {
@@ -157,10 +185,12 @@ export class Game {
     this.lives = LIVES;
     this.relics = 0;
     this.camX = 0;
-    this.particles.length = 0;
+    this.particleCount = 0;
+    this.ringCount = 0;
     this.flipCD = 0;
     this.flipBuf = 0;
     this.flipPulse = 0;
+    this.clearFlareT = 0;
     this.hitstopT = 0;
     this.dyingT = 0;
     this.deathSfxT = -1;
@@ -188,7 +218,7 @@ export class Game {
   }
 
   async startRun(startSeg = 1) {
-    if (this._loadingPromise) return;
+    if (this._loadingPromise || !this._canAct(120)) return;
     this.score = 0;
     this.segStartScore = 0;
     this.totalTime = 0;
@@ -202,7 +232,7 @@ export class Game {
   }
 
   restartSegment() {
-    if (this._loadingPromise || !this.level) return;
+    if (this._loadingPromise || !this.level || !this._canAct(100)) return;
     this.score = this.segStartScore;
     this._resetSegmentState();
     this.state = 'playing';
@@ -218,7 +248,7 @@ export class Game {
   }
 
   async nextSegment() {
-    if (this._loadingPromise) return;
+    if (this._loadingPromise || this.state !== 'segclear' || !this._canAct(160)) return;
     if (this.segmentIndex >= SEGMENT_TOTAL) {
       await this.startRun(1);
       return;
@@ -230,7 +260,7 @@ export class Game {
   }
 
   toTitle() {
-    if (this._loadingPromise) return;
+    if (this._loadingPromise || !this._canAct(120)) return;
     this._resetSegmentState();
     this.state = 'title';
     this.ui.hidePause();
@@ -416,6 +446,7 @@ export class Game {
     this.shakeY = (Math.random() - 0.5) * 2 * k;
 
     if (this.flipPulse > 0) this.flipPulse = Math.max(0, this.flipPulse - dt);
+    if (this.clearFlareT > 0) this.clearFlareT = Math.max(0, this.clearFlareT - dt);
     if (this.banner.t > 0) this.banner.t = Math.max(0, this.banner.t - dt);
 
     // 推进环境浮尘实体
@@ -429,15 +460,37 @@ export class Game {
       else if (e.y > LANE_H - 36) e.y = 36;
     }
 
-    // 粒子推进
-    for (let i = this.particles.length - 1; i >= 0; i--) {
+    // 粒子池推进（零分配 swap-pop）
+    for (let i = this.particleCount - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;
-      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      if (p.life <= 0) {
+        this.particleCount--;
+        if (i !== this.particleCount) {
+          const tmp = this.particles[i];
+          this.particles[i] = this.particles[this.particleCount];
+          this.particles[this.particleCount] = tmp;
+        }
+        continue;
+      }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.vx *= 1 - 2.6 * dt;
       p.vy += p.gy * dt;
+    }
+
+    // 冲击波环推进（零分配 swap-pop）
+    for (let i = this.ringCount - 1; i >= 0; i--) {
+      const rg = this.rings[i];
+      rg.life -= dt;
+      if (rg.life <= 0) {
+        this.ringCount--;
+        if (i !== this.ringCount) {
+          const tmp = this.rings[i];
+          this.rings[i] = this.rings[this.ringCount];
+          this.rings[this.ringCount] = tmp;
+        }
+      }
     }
 
     if (this.state !== 'playing') {
@@ -552,10 +605,12 @@ export class Game {
 
   doFlip() {
     this.g = -this.g;
-    this.flipPulse = 0.22;
+    this.flipPulse = 0.24;
+    const col = this.g > 0 ? '#ffd27a' : '#a9c8ff';
     for (const ch of this.chars) {
       ch.applyGravityFlip(this.g, this.level);
-      this.burst(ch.lane, ch.cx, ch.cy, this.g > 0 ? '#ffd27a' : '#a9c8ff', 10, 105);
+      this.burst(ch.lane, ch.cx, ch.cy, col, 10, 108);
+      this.spawnRing(ch.lane, ch.cx, ch.cy, col, 26, 0.22, 2);
     }
     const flipEv = this.segmentIndex >= 7 && this.audio.has('flip3')
       ? 'flip3'
@@ -574,16 +629,25 @@ export class Game {
     if (out.lands.length) {
       const land = out.lands[0];
       this.audio.play('land', Math.min(1, 0.4 + land.speed / 900));
-      if (land.speed > 180) this.burst(land.lane, land.x, land.y + 6, '#e8d0a8', 6, 68);
+      if (land.speed > 170) {
+        this.burst(land.lane, land.x, land.y + 6, '#e8d0a8', 6, 68);
+        if (land.speed > 260) this.spawnRing(land.lane, land.x, land.y + 7, '#f2dfb8', 18, 0.16, 1.5);
+      }
     }
     if (out.steps.length) this.audio.play('footstep');
     if (out.valves.length) {
       this.audio.play(this.audio.has('valve') ? 'valve' : 'click', 0.8);
-      for (const v of out.valves) this.burst(v.lane, v.x, v.y, '#8ef8ba', 5, 58);
+      for (const v of out.valves) {
+        this.burst(v.lane, v.x, v.y, '#8ef8ba', 5, 58);
+        this.spawnRing(v.lane, v.x, v.y, '#8ef8ba', 20, 0.18, 1.5);
+      }
     }
     if (out.zones.length) {
       this.audio.play(this.audio.has('zone') ? 'zone' : 'flip', 0.72);
-      for (const z of out.zones) this.burst(z.lane, z.x, z.y, '#d698ff', 9, 95);
+      for (const z of out.zones) {
+        this.burst(z.lane, z.x, z.y, '#d698ff', 9, 95);
+        this.spawnRing(z.lane, z.x, z.y, '#d698ff', 28, 0.24, 2);
+      }
     }
     if (out.deaths.length) this.onDeath(out.deaths[0]);
   }
@@ -617,6 +681,7 @@ export class Game {
     this.lives = Math.max(0, this.lives - 1);
     this.audio.play('hurt');
     this.burst(ev.lane, ev.x, ev.y, '#ff6d8a', 20, 175);
+    this.spawnRing(ev.lane, ev.x, ev.y, '#ff5c7c', 36, 0.28, 2.5);
     this.ui.flash('dead');
     this.shake(0.32, 6.2);
     for (const ch of this.chars) ch.flash = 0.34;
@@ -627,7 +692,8 @@ export class Game {
     for (const ch of this.chars) ch.reset(1);
     this.g = 1;
     this.camX = 0;
-    this.particles.length = 0;
+    this.particleCount = 0;
+    this.ringCount = 0;
     this.flipCD = 0;
     this.flipBuf = 0;
     this.deathSfxT = -1;
@@ -671,8 +737,10 @@ export class Game {
     this.lastSegBonus = SCORE.SEG_BASE + timeBonus + lifeBonus + noDeath;
     this._addScore(this.lastSegBonus);
 
+    this.clearFlareT = 0.55;
     for (const ch of this.chars) {
       this.burst(ch.lane, ch.cx, ch.cy, '#ffe48a', 18, 150);
+      this.spawnRing(ch.lane, ch.cx, ch.cy, '#ffe48a', 40, 0.36, 2.5);
     }
     this.ui.flash('room');
 
@@ -725,22 +793,43 @@ export class Game {
 
   burst(lane, x, y, color, n, spread) {
     for (let i = 0; i < n; i++) {
-      if (this.particles.length >= MAX_PARTICLES) this.particles.shift();
+      let p;
+      if (this.particleCount < this.particles.length) {
+        p = this.particles[this.particleCount++];
+      } else {
+        p = this.particles[i % this.particles.length];
+      }
       const a = Math.random() * Math.PI * 2;
       const sp = spread * (0.35 + Math.random() * 0.9);
-      this.particles.push({
-        lane,
-        x,
-        y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        gy: 260,
-        life: 0.24 + Math.random() * 0.36,
-        max: 0.6,
-        color,
-        size: 2 + Math.random() * 2,
-      });
+      p.lane = lane;
+      p.x = x;
+      p.y = y;
+      p.vx = Math.cos(a) * sp;
+      p.vy = Math.sin(a) * sp;
+      p.gy = 260;
+      p.life = 0.24 + Math.random() * 0.36;
+      p.max = 0.6;
+      p.color = color;
+      p.size = 2 + Math.random() * 2;
     }
+  }
+
+  spawnRing(lane, x, y, color, maxR, duration = 0.22, width = 2) {
+    let rg;
+    if (this.ringCount < this.rings.length) {
+      rg = this.rings[this.ringCount++];
+    } else {
+      rg = this.rings[0];
+    }
+    rg.lane = lane;
+    rg.x = x;
+    rg.y = y;
+    rg.r = 4;
+    rg.maxR = maxR;
+    rg.life = duration;
+    rg.max = duration;
+    rg.color = color;
+    rg.width = width;
   }
 
   shake(t, mag) {

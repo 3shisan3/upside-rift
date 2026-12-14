@@ -29,6 +29,7 @@ export class Input {
     window.addEventListener('keydown', this._onKey, { passive: false });
     window.addEventListener('keyup', this._onKey, { passive: false });
     window.addEventListener('blur', () => this.releaseAll());
+    window.addEventListener('pagehide', () => this.releaseAll());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.releaseAll();
     });

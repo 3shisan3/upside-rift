@@ -18,6 +18,7 @@ export class UI {
 
       guideBar: document.getElementById('guide-bar'),
       guideText: document.getElementById('guide-text'),
+      guideOff: document.getElementById('btn-guide-off'),
       guideClose: document.getElementById('btn-guide-close'),
 
       start: document.getElementById('overlay-start'),
@@ -64,6 +65,7 @@ export class UI {
     this.el.btnGuideTitle.addEventListener('click', () => h.toggleGuide());
     this.el.pauseBtn.addEventListener('click', () => h.pause());
     this.el.mute.addEventListener('click', () => h.mute());
+    this.el.guideOff.addEventListener('click', () => h.disableGuide());
     this.el.guideClose.addEventListener('click', () => h.dismissGuide());
 
     this.el.btnResume.addEventListener('click', () => h.resume());
@@ -79,12 +81,15 @@ export class UI {
 
     const allBtns = [
       this.el.btnStart, this.el.btnGuideTitle, this.el.pauseBtn, this.el.mute,
-      this.el.guideClose, this.el.btnResume, this.el.btnRestartSeg, this.el.btnRestartAll,
+      this.el.guideOff, this.el.guideClose, this.el.btnResume, this.el.btnRestartSeg, this.el.btnRestartAll,
       this.el.btnPauseMute, this.el.btnPauseGuide, this.el.btnPauseTitle,
       this.el.btnNext, this.el.btnRetry, this.el.btnTitle,
     ];
     for (const btn of allBtns) {
-      if (btn) btn.addEventListener('click', () => btn.blur());
+      if (!btn) continue;
+      // 防止鼠标点击按钮抢走焦点导致空格误触发按钮或键盘混用卡顿
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => btn.blur());
     }
   }
 
