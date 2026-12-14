@@ -546,6 +546,76 @@ export class Renderer {
       ctx.fillStyle = 'rgba(225,175,255,0.5)';
       ctx.fillRect(x, y - 2 + Math.sin(game.time * 2 + i) * 3, 2, 2);
     }
+
+    // 裂隙进度轨与重力极性指示（游玩中实时展示推进进度、房间节点与当前重力）
+    const level = game.level;
+    if (level && game.chars.length >= 2) {
+      const trackX = 48;
+      const trackW = VIEW_W - 96;
+      const goal = Math.max(1, level.goalX);
+      const lead = Math.max(game.chars[0].cx, game.chars[1].cx);
+      const prog = Math.max(0, Math.min(1, lead / goal));
+      const posG = game.g > 0;
+
+      // 左侧重力极性徽标
+      ctx.fillStyle = 'rgba(10, 7, 18, 0.78)';
+      ctx.fillRect(6, y - 7, 36, 14);
+      ctx.strokeStyle = posG ? 'rgba(255, 206, 118, 0.72)' : 'rgba(128, 224, 255, 0.78)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(6.5, y - 6.5, 35, 13);
+      ctx.font = '700 8.5px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = posG ? '#ffd68a' : '#9ce2ff';
+      ctx.fillText(posG ? '正向' : '倒悬', 24, y + 0.5);
+
+      // 中段回廊进度条
+      ctx.fillStyle = 'rgba(8, 6, 16, 0.72)';
+      ctx.fillRect(trackX, y - 2, trackW, 4);
+      ctx.fillStyle = posG ? 'rgba(255, 206, 118, 0.9)' : 'rgba(128, 224, 255, 0.92)';
+      ctx.fillRect(trackX, y - 2, Math.max(2, trackW * prog), 4);
+
+      // 房间节点刻度
+      for (let i = 1; i < level.rooms.length; i++) {
+        const rx = trackX + Math.min(1, (level.rooms[i].x0 * TS) / goal) * trackW;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillRect(rx - 0.5, y - 4, 1, 8);
+      }
+
+      // 残碑位置标记（已拾亮金，未拾淡白）
+      for (let i = 0; i < level.relics.length; i++) {
+        const r = level.relics[i];
+        const rx = trackX + Math.min(1, r.x / goal) * trackW;
+        ctx.fillStyle = r.taken ? '#ffe48a' : 'rgba(255, 255, 255, 0.34)';
+        ctx.fillRect(rx - 1, y - 3.5, 2, 2);
+      }
+
+      // 当前角色进度光标
+      const cx = trackX + trackW * prog;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 2, y - 3, 4, 6);
+
+      // 右侧房间/进度徽标
+      const pct = Math.round(prog * 100);
+      ctx.fillStyle = 'rgba(10, 7, 18, 0.78)';
+      ctx.fillRect(VIEW_W - 42, y - 7, 36, 14);
+      ctx.strokeStyle = 'rgba(190, 150, 255, 0.45)';
+      ctx.strokeRect(VIEW_W - 41.5, y - 6.5, 35, 13);
+      ctx.fillStyle = '#e8ddff';
+      ctx.fillText(`${pct}%`, VIEW_W - 24, y + 0.5);
+    }
+
+    // 实机画布右下角常驻正式版本号水印（带深色半透明衬底确保任意地形清晰可读）
+    if (game.version) {
+      ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Consolas, monospace';
+      const vw = ctx.measureText(game.version).width + 8;
+      ctx.fillStyle = 'rgba(10, 7, 18, 0.68)';
+      ctx.fillRect(VIEW_W - vw - 4, VIEW_H - 15, vw, 12);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = 'rgba(232, 221, 255, 0.86)';
+      ctx.fillText(game.version, VIEW_W - 8, VIEW_H - 4.5);
+    }
   }
 
   drawBanner(game) {

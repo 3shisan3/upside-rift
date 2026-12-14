@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>倒悬回廊 · Upside Rift</title>
 <meta name="description" content="双角色共享一条重力的翻转平台解谜：8段生态回廊，按翻转键上下世界对调，攻克镜像平台、单向阀、移动尖刺与反向重力区。">
-<meta name="upside-rift-version" content="p2-20261214">
+<meta name="upside-rift-version" content="v1.0.0">
 <meta name="theme-color" content="#0b0913">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body data-version="p2-20261214">
+<body data-version="v1.0.0">
 <div id="stage">
   <header id="hud">
     <div class="cell seg"><b id="hud-seg">1/8</b></div>
@@ -49,20 +49,21 @@
     <div class="card">
       <div class="card-head">
         <p class="eyebrow">双角色 · 共享重力 · 8段回廊</p>
-        <span class="ver-badge" id="ver-badge">p2-20261214</span>
+        <span class="ver-badge" id="ver-badge">v1.0.0</span>
       </div>
       <h1>倒悬回廊</h1>
       <p class="lede">两个角色共用一条重力、站位错开 3 格。按翻转键上下世界对调，同时护住两侧抵达终点蓝光门。</p>
       <ul class="rules" id="rules">
         <li><b>3 步上手</b><span>←→/A D 移动 · Space 二段跳越刺 · Shift/F 翻转踩梁过断桥。</span></li>
         <li><b>4 重机关</b><span>镜像平台（随重力切虚实）、单向阀、移动尖刺、反向重力区。</span></li>
-        <li><b>计分存档</b><span>拾残碑与速通累加得分，自动保存最高分与已解锁段数。</span></li>
+        <li><b>评级回顾</b><span>每段记录最佳评级（S/A/B）、残碑与速通，失败提供针对提示。</span></li>
       </ul>
       <p class="best-strip" id="title-best">首次进入：15 秒内学会移动、二段跳与重力翻转</p>
       <div class="seg-row">
         <span class="seg-label">选段</span>
         <div class="seg-picker" id="seg-picker"></div>
       </div>
+      <p class="seg-preview" id="seg-preview">第 1 段 · 入口长廊（苔石回廊）· 基础翻转与断桥木梁</p>
       <div class="actions">
         <button class="btn primary" id="btn-start">开始 (Enter)</button>
         <button class="btn ghost" id="btn-guide-title">引导：开启</button>
@@ -73,7 +74,10 @@
 
   <div id="overlay-pause" class="overlay hidden">
     <div class="card compact">
-      <p class="eyebrow" id="pause-note">已暂停</p>
+      <div class="card-head">
+        <p class="eyebrow" id="pause-note">已暂停</p>
+        <span class="ver-badge" id="pause-ver">v1.0.0</span>
+      </div>
       <h1>回廊静默</h1>
       <p class="best-strip" id="pause-stats">当前得分 0 · 最高分 0</p>
       <div class="pause-stack">
@@ -95,15 +99,33 @@
     <div class="card">
       <div class="card-head">
         <p class="eyebrow" id="result-sub">第 1 段</p>
-        <span class="new-badge hidden" id="result-badge">新纪录</span>
+        <div class="head-badges">
+          <span class="new-badge hidden" id="result-badge">新纪录</span>
+          <span class="ver-badge" id="result-ver">v1.0.0</span>
+        </div>
       </div>
-      <h1 id="result-title">回廊贯通</h1>
+      <div class="result-title-row">
+        <h1 id="result-title">回廊贯通</h1>
+        <div class="rank-pill hidden" id="result-rank">
+          <img src="assets/packs/core/ui/trophy.png" alt="" class="rank-icon">
+          <b id="result-rank-val">S</b>
+        </div>
+      </div>
       <dl class="stats">
         <div><dt>用时</dt><dd id="result-time">0:00.0</dd></div>
         <div><dt>死亡</dt><dd id="result-deaths">0</dd></div>
         <div><dt>残碑</dt><dd id="result-relics">0/5</dd></div>
         <div><dt>得分 / 最高</dt><dd><span id="result-score">0</span> <small class="sub-best">/ <span id="result-best">0</span></small></dd></div>
       </dl>
+      <div class="result-breakdown hidden" id="result-breakdown"></div>
+      <div class="result-recap hidden" id="result-recap"></div>
+      <div class="result-coach hidden" id="result-coach">
+        <img src="assets/packs/core/ui/help.png" alt="" class="coach-icon">
+        <div class="coach-body">
+          <p class="coach-cause" id="coach-cause"></p>
+          <p class="coach-tip" id="coach-tip"></p>
+        </div>
+      </div>
       <div class="actions">
         <button class="btn primary hidden" id="btn-next">进入下一段 (Enter)</button>
         <button class="btn primary" id="btn-retry">再走一遍</button>

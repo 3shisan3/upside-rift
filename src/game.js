@@ -42,6 +42,8 @@ export class Game {
     this.lastSegBonus = 0;
     this.newBest = false;
     this.visitedRooms = new Set();
+    this.runRecap = [];
+    this.lastDeath = null;
 
     // 动效与物理辅助（预分配粒子与冲击波对象池，避免 GC 卡顿）
     this.particles = this._createParticlePool(MAX_PARTICLES);
@@ -225,6 +227,8 @@ export class Game {
     this.totalDeaths = 0;
     this.totalRelics = 0;
     this.newBest = false;
+    this.runRecap = [];
+    this.lastDeath = null;
     this.audio.resume();
     this.audio.play('click');
     this.idleT = 0;
@@ -273,12 +277,42 @@ export class Game {
 
   _titleMeta() {
     return {
+      version: this.version,
       bestScore: this.storage.bestScore,
       bestSeg: this.storage.bestSeg,
       bestTime: this.storage.bestTime,
+      totalBestRelics: this.storage.totalBestRelics,
+      segRecords: this.storage.segRecords,
       guideEnabled: this.storage.guideEnabled,
       segments: SEGMENTS,
     };
+  }
+
+  _calcSegRank(deaths, relics, time) {
+    if (deaths === 0 && (relics >= 3 || time <= 22)) return 'S';
+    if (deaths === 0 || (deaths === 1 && relics >= 2)) return 'A';
+    if (deaths <= 2) return 'B';
+    return 'C';
+  }
+
+  _calcCampaignRank(deaths, relics) {
+    if (deaths === 0 && relics >= 16) return 'S';
+    if (deaths <= 2) return 'A';
+    if (deaths <= 6) return 'B';
+    return 'C';
+  }
+
+  _formatDeathDiagnosis() {
+    const ev = this.lastDeath;
+    const tip = this.level && this.level.tip ? this.level.tip : '留意上下两世界错位 3 格，起跳与翻转留出提前量。';
+    if (!ev) return { cause: '体力耗尽，回到段首重新尝试', tip };
+    const who = ev.lane === 'A' ? '下界·青架' : '上界·绛架';
+    const causeMap = {
+      spike: `${who} 触碰了地刺：提前二段跳或翻转至上梁避让`,
+      moving_spike: `${who} 撞上了巡航尖刺：观察轨道节奏，借单向阀或翻转错位绕行`,
+      rift: `${who} 坠入断桥或中线裂隙：跨缺口前确认另一侧脚下有承重梁`,
+    };
+    return { cause: causeMap[ev.reason] || `${who} 失足受挫`, tip };
   }
 
   pause(reason = 'manual') {
@@ -290,10 +324,12 @@ export class Game {
     this.input.clearEdges();
     if (reason === 'manual') this.audio.play('pauseIn');
     this.ui.showPause({
+      version: this.version,
       reason,
       segment: this.segmentIndex,
       total: SEGMENT_TOTAL,
       segName: this.level ? this.level.name : '',
+      room: this.roomName,
       score: this.score,
       bestScore: this.bestScore,
       muted: this.audio.muted,
@@ -713,6 +749,7 @@ export class Game {
       this.audio.play('fail');
       this.updateHud();
       this.ui.showResult({
+        version: this.version,
         mode: 'fail',
         win: false,
         segment: this.segmentIndex,
@@ -726,16 +763,44 @@ export class Game {
         score: this.score,
         bestScore: this.bestScore,
         newBest: this.newBest,
+        diagnosis: this._formatDeathDiagnosis(),
       });
       return;
     }
 
-    // 结算本段得分
+    // 结算本段得分与评级
     const timeBonus = Math.max(0, Math.round(SCORE.TIME_PAR - this.time) * SCORE.TIME_RATE);
     const lifeBonus = this.lives * SCORE.LIFE_BONUS;
     const noDeath = this.deaths === 0 ? SCORE.NO_DEATH_BONUS : 0;
     this.lastSegBonus = SCORE.SEG_BASE + timeBonus + lifeBonus + noDeath;
     this._addScore(this.lastSegBonus);
+
+    const segRank = this._calcSegRank(this.deaths, this.relics, this.time);
+    const { improved } = this.storage.recordSegmentResult(this.segmentIndex, {
+      rank: segRank,
+      time: this.time,
+      relics: this.relics,
+      deaths: this.deaths,
+    });
+    const recapEntry = {
+      segment: this.segmentIndex,
+      name: this.level.name,
+      rank: segRank,
+      time: Math.round(this.time * 10) / 10,
+      deaths: this.deaths,
+      relics: this.relics,
+      totalRelics: this.totalRelicsInSeg,
+    };
+    const existingIdx = this.runRecap.findIndex((x) => x.segment === this.segmentIndex);
+    if (existingIdx >= 0) this.runRecap[existingIdx] = recapEntry;
+    else this.runRecap.push(recapEntry);
+
+    const breakdown = {
+      base: SCORE.SEG_BASE,
+      timeBonus,
+      lifeBonus,
+      noDeath,
+    };
 
     this.clearFlareT = 0.55;
     for (const ch of this.chars) {
@@ -750,8 +815,12 @@ export class Game {
       this.audio.play(this.audio.has('segClear') ? 'segClear' : 'clear');
       this.updateHud();
       this.ui.showResult({
+        version: this.version,
         mode: 'segclear',
         win: true,
+        rank: segRank,
+        improved,
+        breakdown,
         segment: this.segmentIndex,
         totalSegments: SEGMENT_TOTAL,
         segName: this.level.name,
@@ -769,13 +838,19 @@ export class Game {
     } else {
       // 8 段全通！
       this._addScore(SCORE.CAMPAIGN_CLEAR);
-      this.storage.recordClearTime(this.totalTime);
+      const fasterCampaign = this.storage.recordClearTime(this.totalTime);
+      const campaignRank = this._calcCampaignRank(this.totalDeaths, this.totalRelics);
       this.state = 'result';
       this.audio.play(this.audio.has('grandClear') ? 'grandClear' : 'clear');
       this.updateHud();
       this.ui.showResult({
+        version: this.version,
         mode: 'campaign',
         win: true,
+        rank: campaignRank,
+        improved: { ...improved, fasterCampaign },
+        breakdown: { ...breakdown, campaignBonus: SCORE.CAMPAIGN_CLEAR },
+        runRecap: [...this.runRecap],
         segment: SEGMENT_TOTAL,
         totalSegments: SEGMENT_TOTAL,
         segName: this.level.name,

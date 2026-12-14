@@ -22,12 +22,15 @@ export class UI {
       guideClose: document.getElementById('btn-guide-close'),
 
       start: document.getElementById('overlay-start'),
+      verBadge: document.getElementById('ver-badge'),
       titleBest: document.getElementById('title-best'),
       segPicker: document.getElementById('seg-picker'),
+      segPreview: document.getElementById('seg-preview'),
       btnStart: document.getElementById('btn-start'),
       btnGuideTitle: document.getElementById('btn-guide-title'),
 
       pauseOverlay: document.getElementById('overlay-pause'),
+      pauseVer: document.getElementById('pause-ver'),
       pauseNote: document.getElementById('pause-note'),
       pauseStats: document.getElementById('pause-stats'),
       btnResume: document.getElementById('btn-resume'),
@@ -38,6 +41,7 @@ export class UI {
       btnPauseTitle: document.getElementById('btn-pause-title'),
 
       result: document.getElementById('overlay-result'),
+      resultVer: document.getElementById('result-ver'),
       resultTitle: document.getElementById('result-title'),
       resultSub: document.getElementById('result-sub'),
       resultTime: document.getElementById('result-time'),
@@ -46,6 +50,13 @@ export class UI {
       resultScore: document.getElementById('result-score'),
       resultBest: document.getElementById('result-best'),
       resultBadge: document.getElementById('result-badge'),
+      resultRank: document.getElementById('result-rank'),
+      resultRankVal: document.getElementById('result-rank-val'),
+      resultBreakdown: document.getElementById('result-breakdown'),
+      resultRecap: document.getElementById('result-recap'),
+      resultCoach: document.getElementById('result-coach'),
+      coachCause: document.getElementById('coach-cause'),
+      coachTip: document.getElementById('coach-tip'),
       btnNext: document.getElementById('btn-next'),
       btnRetry: document.getElementById('btn-retry'),
       btnTitle: document.getElementById('btn-title'),
@@ -121,26 +132,64 @@ export class UI {
     this.el.boot.classList.toggle('hidden', !show);
   }
 
+  setVersion(ver) {
+    if (!ver) return;
+    if (document.body) document.body.dataset.version = ver;
+    if (this.el.verBadge) this.el.verBadge.textContent = ver;
+    if (this.el.pauseVer) this.el.pauseVer.textContent = ver;
+    if (this.el.resultVer) this.el.resultVer.textContent = ver;
+  }
+
   showStart(show, meta = null) {
     this.el.start.classList.toggle('hidden', !show);
     if (!show || !meta) return;
+    if (meta.version) this.setVersion(meta.version);
+    const relicPart = meta.totalBestRelics > 0 ? ` · 残碑 ${meta.totalBestRelics}/40` : '';
     const bestLine = meta.bestScore > 0
-      ? `最高分 ${meta.bestScore} · 最远第 ${meta.bestSeg}/8 段${meta.bestTime ? ` · 全通 ${fmtTime(meta.bestTime)}` : ''}`
+      ? `最高分 ${meta.bestScore} · 最远第 ${meta.bestSeg}/8 段${relicPart}${meta.bestTime ? ` · 全通 ${fmtTime(meta.bestTime)}` : ''}`
       : '首次进入：15 秒内学会移动、二段跳与重力翻转';
     this.el.titleBest.textContent = bestLine;
     this.setGuideToggle(meta.guideEnabled);
 
-    // 渲染选段按钮（已解锁至 bestSeg）
+    const segRecords = meta.segRecords || {};
+    const formatSegPreview = (s) => {
+      const rec = segRecords[String(s.index)];
+      if (rec) {
+        return `第 ${s.index} 段 · ${s.name}（${s.biome}）· 最佳 ${rec.bestRank} · ${fmtTime(rec.bestTime)} · 残碑 ${rec.bestRelics}/5`;
+      }
+      return `第 ${s.index} 段 · ${s.name}（${s.biome}）· ${s.mechanic || ''}`;
+    };
+
+    const focusSeg = meta.segments[Math.min(meta.bestSeg, meta.segments.length) - 1] || meta.segments[0];
+    if (this.el.segPreview && focusSeg) {
+      this.el.segPreview.textContent = formatSegPreview(focusSeg);
+    }
+
+    // 渲染选段按钮（已解锁至 bestSeg，附带各段最佳评级角标）
     const box = this.el.segPicker;
     box.textContent = '';
     for (const s of meta.segments) {
       const btn = document.createElement('button');
       const unlocked = s.index <= meta.bestSeg;
+      const rec = segRecords[String(s.index)];
       btn.type = 'button';
-      btn.className = 'seg-pill' + (unlocked ? '' : ' locked');
-      btn.textContent = `${s.index}`;
-      btn.title = unlocked ? `第 ${s.index} 段 · ${s.name}` : `通过第 ${s.index - 1} 段解锁`;
+      btn.className = 'seg-pill' + (unlocked ? '' : ' locked') + (rec ? ` rank-${rec.bestRank.toLowerCase()}` : '');
+      const numSpan = document.createElement('span');
+      numSpan.textContent = `${s.index}`;
+      btn.appendChild(numSpan);
+      if (rec) {
+        const tag = document.createElement('em');
+        tag.className = 'seg-rank';
+        tag.textContent = rec.bestRank;
+        btn.appendChild(tag);
+      }
+      btn.title = unlocked ? formatSegPreview(s) : `通过第 ${s.index - 1} 段解锁（${s.name}）`;
       btn.disabled = !unlocked;
+      const onPreview = () => {
+        if (this.el.segPreview) this.el.segPreview.textContent = formatSegPreview(s);
+      };
+      btn.addEventListener('mouseenter', onPreview);
+      btn.addEventListener('focus', onPreview);
       if (unlocked) {
         btn.addEventListener('click', () => {
           btn.blur();
@@ -153,9 +202,11 @@ export class UI {
 
   showPause(data) {
     this.el.pauseOverlay.classList.remove('hidden');
+    if (data.version) this.setVersion(data.version);
+    const roomPart = data.room ? ` · ${data.room}` : '';
     this.el.pauseNote.textContent = data.reason === 'background'
       ? '已切后台 · 自动暂停'
-      : `第 ${data.segment}/${data.total} 段 · ${data.segName}`;
+      : `第 ${data.segment}/${data.total} 段 · ${data.segName}${roomPart}`;
     this.el.pauseStats.textContent = `当前得分 ${data.score} · 最高分 ${data.bestScore}`;
     this.setMuted(data.muted);
     this.setGuideToggle(data.guideEnabled);
@@ -171,6 +222,7 @@ export class UI {
     const e = this.el;
     e.result.classList.remove('hidden');
     e.result.classList.toggle('win', data.win);
+    if (data.version) this.setVersion(data.version);
 
     if (data.mode === 'segclear') {
       e.resultTitle.textContent = `第 ${data.segment} 段贯通`;
@@ -188,6 +240,73 @@ export class UI {
       e.resultSub.textContent = `第 ${data.segment}/${data.totalSegments} 段「${data.room}」· 重来本段继续冲关`;
       e.btnNext.classList.add('hidden');
       e.btnRetry.textContent = '重来本段 (R)';
+    }
+
+    // 评级徽标
+    if (data.win && data.rank) {
+      e.resultRank.classList.remove('hidden');
+      e.resultRank.className = `rank-pill rank-${data.rank.toLowerCase()}`;
+      e.resultRankVal.textContent = data.rank;
+    } else {
+      e.resultRank.classList.add('hidden');
+    }
+
+    // 得分明细与刷新提示
+    if (data.win && data.breakdown) {
+      const chips = [];
+      chips.push(`通关 +${data.breakdown.base}`);
+      if (data.breakdown.timeBonus > 0) chips.push(`速通 +${data.breakdown.timeBonus}`);
+      if (data.breakdown.lifeBonus > 0) chips.push(`体力 +${data.breakdown.lifeBonus}`);
+      if (data.breakdown.noDeath > 0) chips.push(`无伤 +${data.breakdown.noDeath}`);
+      if (data.breakdown.campaignBonus > 0) chips.push(`终章 +${data.breakdown.campaignBonus}`);
+      if (data.improved) {
+        if (data.improved.rankUp) chips.push('评级提升');
+        if (data.improved.fasterTime || data.improved.fasterCampaign) chips.push('新速通');
+        if (data.improved.moreRelics && !data.improved.firstClear) chips.push('残碑新高');
+      }
+      e.resultBreakdown.textContent = '';
+      for (const text of chips) {
+        const span = document.createElement('span');
+        span.className = 'bk-chip';
+        span.textContent = text;
+        e.resultBreakdown.appendChild(span);
+      }
+      e.resultBreakdown.classList.remove('hidden');
+    } else {
+      e.resultBreakdown.classList.add('hidden');
+    }
+
+    // 八段全通逐段回顾
+    if (data.mode === 'campaign' && Array.isArray(data.runRecap) && data.runRecap.length > 0) {
+      e.resultRecap.textContent = '';
+      for (const item of data.runRecap) {
+        const cell = document.createElement('div');
+        cell.className = `recap-cell rank-${item.rank.toLowerCase()}`;
+        cell.title = `第 ${item.segment} 段 ${item.name}：${fmtTime(item.time)}，死亡 ${item.deaths}，残碑 ${item.relics}/${item.totalRelics}`;
+        const head = document.createElement('span');
+        head.className = 'rc-seg';
+        head.textContent = `S${item.segment}`;
+        const rk = document.createElement('b');
+        rk.className = 'rc-rank';
+        rk.textContent = item.rank;
+        const meta = document.createElement('small');
+        meta.className = 'rc-meta';
+        meta.textContent = `${item.relics}/${item.totalRelics}`;
+        cell.append(head, rk, meta);
+        e.resultRecap.appendChild(cell);
+      }
+      e.resultRecap.classList.remove('hidden');
+    } else {
+      e.resultRecap.classList.add('hidden');
+    }
+
+    // 失败原因诊断与本段针对提示
+    if (data.mode === 'fail' && data.diagnosis) {
+      e.coachCause.textContent = data.diagnosis.cause;
+      e.coachTip.textContent = `提示：${data.diagnosis.tip}`;
+      e.resultCoach.classList.remove('hidden');
+    } else {
+      e.resultCoach.classList.add('hidden');
     }
 
     e.resultTime.textContent = fmtTime(data.time);

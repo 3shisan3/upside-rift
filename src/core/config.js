@@ -37,4 +37,4 @@ export const LIVES = 3;           // 每段体力
 export const STEP = 1 / 120;      // 固定物理步长
 export const SAVE_KEY = 'upside-rift:save:v1';
 export const MUTE_KEY = 'upside-rift:mute';
-export const VERSION = 'p2-20261214';
+export const VERSION = 'v1.0.0';
