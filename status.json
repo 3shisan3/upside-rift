@@ -1,27 +1,31 @@
 {
   "id": "upside-rift",
   "name": "倒悬回廊",
-  "phase": "P3",
-  "version": "p2-20261214",
-  "commit": "5d5a804",
-  "milestone": "P1+P2 十条交付物全过：8段回廊与4包懒加载（镜像平台/单向阀/移动尖刺/反向重力区）、计分与最高分持久、暂停/静音/后台自动暂停、全真实CC0素材与音效、可关闭15秒引导、390x844与844x390纯触屏通局、双世界+62~117实体实测60.2fps(0长任务)、反馈动效与边界加固；线上200含p2-20261214",
+  "phase": "done",
+  "version": "v1.0.0",
+  "commit": "472af0b",
+  "milestone": "P3 五条交付物全过并归档（v1.0.0，472af0b）：新增裂隙进度轨与重力极性徽标、分段S/A/B评级与得分明细、8段终章回顾表、失败原因诊断及标题选段评级持久；完善README与3张实机宣传截图，67素材CC0许可100%核清；线上Pages 200含v1.0.0，桌面8段0死通局(15272分)+390x844与844x390纯触屏回归均0溢出0报错0外链",
   "repo": "3shisan3/upside-rift",
   "url": "https://3shisan3.github.io/upside-rift/",
   "deploy_status": "ok",
-  "next_step": "P3 第一条：完善 README（玩法/操作/本地运行/许可），对齐页面版本号与 status.json，产出 >=2 张宣传截图并完成线上终验归档",
+  "next_step": "进入维护期（10.2）：下次复查 2027-01-14；保持 B 轨独立托管（素材 1.63MB / 运行时总计 1.77MB，命中 0.0 第3、4条，不合入单文件大厅）",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-14T22:08:45+08:00",
+  "updated_at": "2026-12-15T00:55:43+08:00",
   "workload": "L",
   "lane_reason": "命中 0.0 第 3、4 条（实测 1.74MB，素材 1.63MB / 67 文件，按每 2 段 1 包共 4 包懒加载）：8 段回廊 tileset 与 4 套生态背景 + 双角色与 3 类巡航敌机 + 30+ 真实 CC0 WAV/OGG 音效；素材取自共享库 kenney-pixel-platformer / tiny-dungeon / ui-pack / game-icons / rpg-audio / interface-sounds / oga-8bit-sfx-512",
   "runtime_footprint": {
-    "measured_at": "2026-12-14T22:08:45+08:00",
+    "measured_at": "2026-12-15T00:55:43+08:00",
     "tool": "money/ops/measure-game-footprint.py",
     "assets_bytes": 1704049,
     "assets_files": 67,
-    "code_bytes": 128566,
+    "code_bytes": 148190,
     "code_files": 26,
-    "runtime_total_bytes": 1832615,
-    "note": "1.75 MB；core(403KB)+pack1(656KB)首屏，pack2(70KB)/pack3(260KB)/pack4(279KB)按段懒加载；命中 0.0 第3、4条"
+    "runtime_total_bytes": 1852239,
+    "note": "1.77 MB；core+pack1首屏，pack2/pack3/pack4按段懒加载；排除docs/宣传截图；命中 0.0 第3、4条，保持B轨"
+  },
+  "maintenance": {
+    "last_check": "2026-12-15",
+    "next_review": "2027-01-14"
   }
 }

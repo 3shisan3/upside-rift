@@ -1,0 +1,93 @@
+{
+  "checked_at": "2026-12-15T00:55:10+08:00",
+  "mode": "online",
+  "url": "https://3shisan3.github.io/upside-rift/?v=1797267174",
+  "expected_version": "v1.0.0",
+  "licenses": {
+    "checked_files": 67,
+    "missing": 0
+  },
+  "desktop": {
+    "viewport": "1280x800",
+    "version": {
+      "meta": "v1.0.0",
+      "body": "v1.0.0",
+      "badge": "v1.0.0",
+      "runtime": "v1.0.0"
+    },
+    "segments_cleared": 8,
+    "final_score": 15272,
+    "final_best": 15272,
+    "rank_badges_persisted": 8,
+    "fail_diagnosis": "上界·绛架 触碰了地刺：提前二段跳或翻转至上梁避让",
+    "console_errors": 0,
+    "page_errors": 0,
+    "external_requests": 0
+  },
+  "mobile_portrait": {
+    "label": "mobile_portrait",
+    "viewport": "390x844",
+    "version": "v1.0.0",
+    "seg1_cleared_touch": true,
+    "advanced_to_seg2": true,
+    "score": 1626,
+    "deaths": 0,
+    "rank": "S",
+    "overflow": {
+      "title": {
+        "sw": 390,
+        "iw": 390,
+        "sh": 844,
+        "ih": 844
+      },
+      "play": {
+        "sw": 390,
+        "iw": 390,
+        "sh": 844,
+        "ih": 844
+      },
+      "result": {
+        "sw": 390,
+        "iw": 390,
+        "sh": 844,
+        "ih": 844
+      }
+    },
+    "console_errors": 0,
+    "page_errors": 0,
+    "external_requests": 0
+  },
+  "mobile_landscape": {
+    "label": "mobile_landscape",
+    "viewport": "844x390",
+    "version": "v1.0.0",
+    "seg1_cleared_touch": true,
+    "advanced_to_seg2": true,
+    "score": 1626,
+    "deaths": 0,
+    "rank": "S",
+    "overflow": {
+      "title": {
+        "sw": 844,
+        "iw": 844,
+        "sh": 390,
+        "ih": 390
+      },
+      "play": {
+        "sw": 844,
+        "iw": 844,
+        "sh": 390,
+        "ih": 390
+      },
+      "result": {
+        "sw": 844,
+        "iw": 844,
+        "sh": 390,
+        "ih": 390
+      }
+    },
+    "console_errors": 0,
+    "page_errors": 0,
+    "external_requests": 0
+  }
+}
