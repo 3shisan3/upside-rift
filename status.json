@@ -1,26 +1,27 @@
 {
   "id": "upside-rift",
   "name": "倒悬回廊",
-  "phase": "P1",
-  "milestone": "P0 五条交付物全过：双角色共享重力的翻转物理（含二段跳/土狼时间/吸附容错）、第一段 3 室回廊可通关、落刺与出界失败重开、实时 HUD、开始/对局/结算三态界面",
+  "phase": "P2",
+  "version": "p1-20261214",
+  "commit": "8c548bd",
+  "milestone": "P1 五条交付物全过：8段回廊与4包懒加载（镜像平台/单向阀/移动尖刺/反向重力区）、实时计分与最高分持久化、暂停/继续/静音与后台自动暂停、全真实CC0音效、15秒交互引导；本地全8段真实输入0死通关，线上200含p1-20261214",
   "repo": "3shisan3/upside-rift",
   "url": "https://3shisan3.github.io/upside-rift/",
   "deploy_status": "ok",
-  "next_step": "P1 第一条：把第 1 段扩成 8 段回廊数据（每 2 段一个资源包），逐段引入镜像平台 / 单向阀 / 移动尖刺 / 反向重力区",
+  "next_step": "P2 第一条：完成 390×844 竖屏与 844×390 横屏全触屏通局、双世界+60实体>=45fps 性能优化、可关闭引导、真素材动效与异常加固",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-14T01:12:51+08:00",
+  "updated_at": "2026-12-14T22:00:00+08:00",
   "workload": "L",
-  "lane_reason": "命中 0.0 第 3、4 条（按终局预期，量测口径同 ops/measure-game-footprint.py）：8 段回廊 tileset 与背景层 + 2 角色逐帧动画 + 6 敌种 + 20+ 个 CC0 音效（WAV 单文件 50–100KB，音效本身即超 300KB），终局素材预估 1.2–2.5MB、整页 >1MB 且需按回廊分包懒加载；素材取自共享库 kenney-pixel-platformer / tiny-dungeon / sokoban / sci-fi-rts / ui-pack / game-icons / rpg-audio / oga-8bit-sfx-512",
+  "lane_reason": "命中 0.0 第 3、4 条（实测 1.74MB，素材 1.63MB / 67 文件，按每 2 段 1 包共 4 包懒加载）：8 段回廊 tileset 与 4 套生态背景 + 双角色与 3 类巡航敌机 + 30+ 真实 CC0 WAV/OGG 音效；素材取自共享库 kenney-pixel-platformer / tiny-dungeon / ui-pack / game-icons / rpg-audio / interface-sounds / oga-8bit-sfx-512",
   "runtime_footprint": {
-    "measured_at": "2026-12-14T02:36:00+08:00",
+    "measured_at": "2026-12-14T22:00:00+08:00",
     "tool": "money/ops/measure-game-footprint.py",
-    "assets_bytes": 883776,
-    "assets_files": 40,
-    "code_bytes": 61565,
-    "code_files": 18,
-    "runtime_total_bytes": 945341,
-    "note": "0.90 MB；音频 20 个文件（WAV/OGG 原字节）占 600KB 左右，后续 8 段按包懒加载"
-  },
-  "time_note": "子智能体原写 updated_at=2026-12-14T02:52:00+08:00（晚于实际收口时间），主控已按真实收口时间改为 2026-12-14T01:12:51+08:00"
+    "assets_bytes": 1704049,
+    "assets_files": 67,
+    "code_bytes": 123492,
+    "code_files": 26,
+    "runtime_total_bytes": 1827541,
+    "note": "1.74 MB；core(403KB) + pack1(656KB) 首屏加载，pack2(70KB)/pack3(260KB)/pack4(279KB) 按段懒加载"
+  }
 }
